@@ -114,12 +114,12 @@ window.FT_DATA = {
   sourcePost: "",
   weekOf: "Week of July 6",
   specials: [
-    { id: "special-1", name: "Il Telefono", desc: "A rumble of eggs with roasted artichokes, spinach, red onion and sheep's milk feta topped with an oven-dried tomato pesto; spuds and toast!", veg: true, photo: "assets/specials/toast-il-telefono.jpg", price: "14.95" },
-    { id: "special-2", name: "The Neal Cassady", desc: "Eggs how you like 'em on a tamarind BBQ smoked chicken hash with house spuds, roasted poblanos, mustard greens, jack cheese and a lime crema. Toast.", veg: false, photo: "assets/specials/toast-the-neal-cassady.jpg", price: "15.95" },
+    { id: "special-1", name: "The Bootsy Collins", desc: "A Cincy classic! Eggs how you like 'em served up with our oat blessed goetta sausage and tomato chutney; browns and toast.", veg: false, photo: "assets/specials/toast-the-bootsy-collins.jpg", price: "14.95" },
+    { id: "special-2", name: "Gojo Street", desc: "A rumble of eggs with roasted shiitake, charred broccoli, scallions, broken ramen, wasabi cream cheese and furikake; browns and toast. 🥬", veg: true, photo: "assets/specials/toast-gojo-street.jpg", price: "13.95" },
   ],
   /* SPECIALS:END */
   /* EXTRAS:START */
-  muffinSpecial: { name: "Mini Muffins", flavor: "Mocha Chocolate Chip🥬", price: "0.99" },
+  muffinSpecial: { name: "Mini Muffins", flavor: "Apple Cinnamon🥬", price: "0.99" },
   soupSpecial: { name: "Soup of the Day", flavor: "Crushed Lentil 🥬", available: true, cup: "5.00", bowl: "6.00" },
   /* EXTRAS:END */
   // "A few of our favorites" slider. Captions are the labels Sean sent with each

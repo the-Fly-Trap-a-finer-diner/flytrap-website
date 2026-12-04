@@ -668,5 +668,25 @@
     "veg": false,
     "photo": "assets/specials/toast-the-neal-cassady.jpg",
     "photoBlob": "fd86c5c8662a95c2f348fd3739d3ede4b58062d2"
+  },
+  {
+    "firstSeen": "2026-12-04",
+    "lastSeen": "2026-12-04",
+    "name": "The Bootsy Collins",
+    "desc": "A Cincy classic! Eggs how you like 'em served up with our oat blessed goetta sausage and tomato chutney; browns and toast.",
+    "price": "14.95",
+    "veg": false,
+    "photo": "assets/specials/toast-the-bootsy-collins.jpg",
+    "photoBlob": "fcdad3fc653c209acb5e4e0f16c97243033e8cab"
+  },
+  {
+    "firstSeen": "2026-12-04",
+    "lastSeen": "2026-12-04",
+    "name": "Gojo Street",
+    "desc": "A rumble of eggs with roasted shiitake, charred broccoli, scallions, broken ramen, wasabi cream cheese and furikake; browns and toast. 🥬",
+    "price": "13.95",
+    "veg": true,
+    "photo": "assets/specials/toast-gojo-street.jpg",
+    "photoBlob": "b4c47beec0c15d63d45d78d1513f5cac79540872"
   }
 ]
