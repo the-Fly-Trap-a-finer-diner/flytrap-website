@@ -114,12 +114,11 @@ window.FT_DATA = {
   sourcePost: "",
   weekOf: "Week of July 6",
   specials: [
-    { id: "special-1", name: "The Bootsy Collins", desc: "A Cincy classic! Eggs how you like 'em served up with our oat blessed goetta sausage and tomato chutney; browns and toast.", veg: false, photo: "assets/specials/toast-the-bootsy-collins.jpg", price: "14.95" },
-    { id: "special-2", name: "Gojo Street", desc: "A rumble of eggs with roasted shiitake, charred broccoli, scallions, broken ramen, wasabi cream cheese and furikake; browns and toast. 🥬", veg: true, photo: "assets/specials/toast-gojo-street.jpg", price: "13.95" },
+    { id: "special-1", name: "Gojo Street", desc: "A rumble of eggs with roasted shiitake, charred broccoli, scallions, broken ramen, wasabi cream cheese and furikake; browns and toast. 🥬", veg: true, photo: "assets/specials/toast-gojo-street.jpg", price: "13.95" },
   ],
   /* SPECIALS:END */
   /* EXTRAS:START */
-  muffinSpecial: { name: "Mini Muffins", flavor: "Apple Cinnamon🥬", price: "0.99" },
+  muffinSpecial: { name: "Mini Muffins", flavor: "Fat Elvis🥬", price: "0.99" },
   soupSpecial: { name: "Soup of the Day", flavor: "Hot and Sour🥬", available: true, cup: "5.00", bowl: "6.00" },
   /* EXTRAS:END */
   // "A few of our favorites" slider. Captions are the labels Sean sent with each
