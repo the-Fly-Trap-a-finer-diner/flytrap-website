@@ -114,11 +114,11 @@ window.FT_DATA = {
   sourcePost: "",
   weekOf: "Week of July 6",
   specials: [
-    { id: "special-1", name: "The Four Green Fields", desc: "Herby lamb and white cheddar meatballs sitting atop a Guinness and root vegetable stew, with eggs how you like 'em and a horseradish cream; toast.", veg: false, photo: "assets/specials/toast-the-four-green-fields.jpg", price: "14.95" },
+    { id: "special-1", name: "the Margo Martindale", desc: "A rumble of eggs with house made chicken sausage, cheddar cheese, sweet and hot peppers and greens; comes with spuds and toast.", veg: false, photo: "assets/specials/toast-the-margo-martindale.jpg", price: "14.95" },
   ],
   /* SPECIALS:END */
   /* EXTRAS:START */
-  muffinSpecial: { name: "Mini Muffins", flavor: "Fat Elvis🥬", price: "0.99" },
+  muffinSpecial: { name: "Mini Muffins", flavor: "Lemon Poppyseed🥬", price: "0.99" },
   soupSpecial: { name: "Soup of the Day", flavor: "Smoky White Bean and Aubergine🥬", available: true, cup: "5.00", bowl: "6.00" },
   /* EXTRAS:END */
   // "A few of our favorites" slider. Captions are the labels Sean sent with each

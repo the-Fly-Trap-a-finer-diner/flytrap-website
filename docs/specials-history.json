@@ -708,5 +708,15 @@
     "veg": true,
     "photo": "assets/specials/toast-the-nurple.jpg",
     "photoBlob": "d73308d5b1363b407233e9fe292ff1034bcfadc1"
+  },
+  {
+    "firstSeen": "2026-12-16",
+    "lastSeen": "2026-12-16",
+    "name": "the Margo Martindale",
+    "desc": "A rumble of eggs with house made chicken sausage, cheddar cheese, sweet and hot peppers and greens; comes with spuds and toast.",
+    "price": "14.95",
+    "veg": false,
+    "photo": "assets/specials/toast-the-margo-martindale.jpg",
+    "photoBlob": "eacece4708ae555dbe23894e9059fd85f84000d1"
   }
 ]
