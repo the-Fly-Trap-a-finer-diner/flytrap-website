@@ -115,7 +115,6 @@ window.FT_DATA = {
   weekOf: "Week of July 6",
   specials: [
     { id: "special-1", name: "The Four Green Fields", desc: "Herby lamb and white cheddar meatballs sitting atop a Guinness and root vegetable stew, with eggs how you like 'em and a horseradish cream; toast.", veg: false, photo: "assets/specials/toast-the-four-green-fields.jpg", price: "14.95" },
-    { id: "special-2", name: "The Nurple", desc: "Grilled ube and coconut cream bread pudding with toasted almonds, whipped lemony mascarpone and blueberry syrup.🥬", veg: true, photo: "assets/specials/toast-the-nurple.jpg", price: "12.95" },
   ],
   /* SPECIALS:END */
   /* EXTRAS:START */
