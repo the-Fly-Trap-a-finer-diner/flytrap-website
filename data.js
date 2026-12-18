@@ -114,7 +114,8 @@ window.FT_DATA = {
   sourcePost: "",
   weekOf: "Week of July 6",
   specials: [
-    { id: "special-1", name: "the Margo Martindale", desc: "A rumble of eggs with house made chicken sausage, cheddar cheese, sweet and hot peppers and greens; comes with spuds and toast.", veg: false, photo: "assets/specials/toast-the-margo-martindale.jpg", price: "14.95" },
+    { id: "special-1", name: "The Diaspora", desc: "House made lemongrass sausage, char siu pork, eggs how you like 'em and red chili baby bok choy on a bed of ginger congee. How about toast?", veg: false, photo: "assets/specials/toast-the-diaspora.jpg", price: "15.95" },
+    { id: "special-2", name: "Bombay Sapphire", desc: "It's a bhurji! Eggs rumbled with curried tomatoes and spiced onions, spinach and grilled paneer cheese. Topped with chanachur snack mix; browns and toast.", veg: true, photo: "assets/specials/toast-bombay-sapphire.jpg", price: "13.95" },
   ],
   /* SPECIALS:END */
   /* EXTRAS:START */

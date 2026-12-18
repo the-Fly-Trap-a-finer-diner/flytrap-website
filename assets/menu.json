@@ -1,6 +1,6 @@
 {
   "source": "toast",
-  "lastUpdated": "2026-12-16T14:16:37.673+0000",
+  "lastUpdated": "2026-12-18T20:42:54.160+0000",
   "categories": [
     {
       "id": "all-things-eggs",
@@ -989,7 +989,7 @@
     },
     {
       "cat": "mixed-drinks",
-      "nm": "EK Espresso Martini ",
+      "nm": "EK Espresso Martini",
       "desc": "",
       "price": "9.00"
     },
@@ -1002,6 +1002,12 @@
     {
       "cat": "mixed-drinks",
       "nm": "The Salty Dude",
+      "desc": "",
+      "price": "7.00"
+    },
+    {
+      "cat": "mixed-drinks",
+      "nm": "Coquito Chiquito",
       "desc": "",
       "price": "7.00"
     },
