@@ -312,10 +312,26 @@ export function orphanedPhotos(filenames, keptPhotoPaths) {
   return filenames.filter((f) => /^toast-.+\.jpg$/.test(f) && !keep.has(f))
 }
 
-async function downloadImage(url, destPath) {
+async function fetchImage(url) {
   const r = await fetch(url)
   if (!r.ok) throw new Error(`image fetch ${r.status} for ${url}`)
-  await writeFile(destPath, Buffer.from(await r.arrayBuffer()))
+  return Buffer.from(await r.arrayBuffer())
+}
+
+// Which freshly fetched photos differ from the file on disk (or have no file).
+//
+// The sync used to ask only "does the file exist?". A photo replaced in Toast
+// under an unchanged item name keeps the same `toast-<slug>.jpg` path, so that
+// question answered "nothing to do" forever. On 2026-12-18 the two specials'
+// photos were attached to each other's items, downloaded, then corrected in
+// Toast - and the site kept the swapped pair. Compare the bytes instead.
+//
+// `fetched` is [{ photo, bytes }], `onDisk` maps photo path -> Buffer.
+export function changedPhotos(fetched, onDisk) {
+  return fetched.filter(({ photo, bytes }) => {
+    const current = onDisk.get(photo)
+    return !current || !Buffer.from(current).equals(bytes)
+  })
 }
 
 // Preserve the existing weekOf so a re-run doesn't churn data.js when the
@@ -556,9 +572,20 @@ async function main() {
     return
   }
 
+  // Fetch every photo up front and compare it to the file on disk, so a photo
+  // changed in Toast is picked up even when the text is identical. Any failed
+  // fetch throws here, before anything is written.
   const withPhotos = specials.filter((s) => s.image)
-  const imagesReady = fixture || (await Promise.all(withPhotos.map((s) => exists(resolve(REPO_ROOT, s.photo))))).every(Boolean)
-  if (next === src && imagesReady) {
+  let stalePhotos = []
+  if (!fixture) {
+    const fetched = [], onDisk = new Map()
+    for (const s of withPhotos) {
+      fetched.push({ photo: s.photo, bytes: await fetchImage(s.image) })
+      try { onDisk.set(s.photo, await readFile(resolve(REPO_ROOT, s.photo))) } catch { /* not downloaded yet */ }
+    }
+    stalePhotos = changedPhotos(fetched, onDisk)
+  }
+  if (next === src && !stalePhotos.length) {
     console.log('Specials + extras unchanged — nothing to do.')
     return
   }
@@ -567,7 +594,8 @@ async function main() {
     await mkdir(ASSETS_DIR, { recursive: true })
     // Only the specials that actually carry a Toast photo; the rest publish as
     // text-only cards with photo: "".
-    for (const s of withPhotos) await downloadImage(s.image, resolve(REPO_ROOT, s.photo))
+    for (const p of stalePhotos) await writeFile(resolve(REPO_ROOT, p.photo), p.bytes)
+    if (stalePhotos.length) console.log(`Wrote ${stalePhotos.length} new or changed special photo(s): ${stalePhotos.map((p) => p.photo.split('/').pop()).join(', ')}`)
     // Every download succeeded, so the new set is complete — drop the photos of
     // specials that have rotated out. Runs after the downloads, never before, so a
     // failed fetch throws first and leaves the previous set intact.
