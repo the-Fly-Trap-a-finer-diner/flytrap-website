@@ -721,22 +721,22 @@
   },
   {
     "firstSeen": "2026-12-18",
-    "lastSeen": "2026-12-18",
+    "lastSeen": "2026-12-20",
     "name": "The Diaspora",
     "desc": "House made lemongrass sausage, char siu pork, eggs how you like 'em and red chili baby bok choy on a bed of ginger congee. How about toast?",
     "price": "15.95",
     "veg": false,
     "photo": "assets/specials/toast-the-diaspora.jpg",
-    "photoBlob": "88eb7734a4733d63ba88f860fecf0094421e5017"
+    "photoBlob": "64f5351b1dfb1775c36f475ab60e876e464bff49"
   },
   {
     "firstSeen": "2026-12-18",
-    "lastSeen": "2026-12-18",
+    "lastSeen": "2026-12-20",
     "name": "Bombay Sapphire",
     "desc": "It's a bhurji! Eggs rumbled with curried tomatoes and spiced onions, spinach and grilled paneer cheese. Topped with chanachur snack mix; browns and toast.",
     "price": "13.95",
     "veg": true,
     "photo": "assets/specials/toast-bombay-sapphire.jpg",
-    "photoBlob": "64f5351b1dfb1775c36f475ab60e876e464bff49"
+    "photoBlob": "88eb7734a4733d63ba88f860fecf0094421e5017"
   }
 ]
