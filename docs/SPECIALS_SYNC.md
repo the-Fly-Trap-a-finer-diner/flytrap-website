@@ -21,7 +21,11 @@ tested `apps-script/lib/specials.js` block builder):
 3. Download the photo of each special **that has one** into
    `assets/specials/toast-<slug>.jpg` (self-hosted —
    `.special-photo` is `aspect-ratio: 1/1; object-fit: cover`, so any aspect
-   crops cleanly). Once every download has succeeded, delete any `toast-*.jpg`
+   crops cleanly). Every run fetches each photo and compares its bytes to the
+   file on disk, so a photo replaced in Toast under an unchanged item name is
+   picked up on the next run (an existing file is not proof it is current: on
+   2026-12-18 two specials' photos were swapped in Toast, then corrected, and
+   the site kept the swapped pair until this check existed). Once every download has succeeded, delete any `toast-*.jpg`
    the new block no longer references, so the directory doesn't grow forever.
    Only the script's own `toast-` naming is ever pruned — hand-added files and the
    retired form publisher's `week-*.jpg` are left alone.
