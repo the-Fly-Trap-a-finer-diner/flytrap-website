@@ -120,7 +120,7 @@ window.FT_DATA = {
   /* SPECIALS:END */
   /* EXTRAS:START */
   muffinSpecial: { name: "Mini Muffins", flavor: "Lemon Poppyseed🥬", price: "0.99" },
-  soupSpecial: { name: "Soup of the Day", flavor: "Smoky White Bean and Aubergine🥬", available: true, cup: "5.00", bowl: "6.00" },
+  soupSpecial: { name: "Soup of the Day", flavor: "Leeky Potato and Cheddar🥬", available: true, cup: "5.00", bowl: "6.00" },
   /* EXTRAS:END */
   // "A few of our favorites" slider. Captions are the labels Sean sent with each
   // photo (he named the files after the caption he wanted); the label is also the
