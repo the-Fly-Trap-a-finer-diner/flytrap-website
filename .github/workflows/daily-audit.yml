@@ -20,10 +20,11 @@ name: Daily Toast audit
 
 on:
   schedule:
-    # 10:17 UTC is 5:17 AM in Detroit (6:17 AM in summer). GitHub's scheduler
-    # wakes for this repo roughly every 3 hours (docs/ARCHITECTURE.md#the-schedule-is-not-15-minutes),
-    # so asking this early still lands before the restaurant opens.
-    - cron: '17 10 * * *'
+    # 13:07 UTC is 8:07 AM in Detroit in winter (9:07 AM in summer), just
+    # after the 8 AM opening. GitHub's scheduler wakes for this repo roughly
+    # every 3 hours (docs/ARCHITECTURE.md#the-schedule-is-not-15-minutes), so a
+    # run can start later than this.
+    - cron: '7 13 * * *'
   workflow_dispatch:
     inputs:
       fix:

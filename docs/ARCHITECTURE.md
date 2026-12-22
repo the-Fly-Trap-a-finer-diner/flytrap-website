@@ -455,8 +455,9 @@ opened.
 
 ### `daily-audit.yml` — does the site match Toast
 
-Once a day at 10:17 UTC (5:17 AM Detroit, early enough that GitHub's late cron
-still lands before opening). `toast-audit.mjs` pulls Toast, then reads the
+Once a day at 13:07 UTC (8:07 AM Detroit in winter, 9:07 AM in summer), just
+after the restaurant opens at 8. GitHub's scheduler can start it a few hours
+late; see [The schedule is not 15 minutes](#the-schedule-is-not-15-minutes). `toast-audit.mjs` pulls Toast, then reads the
 **live** `data.js`, `assets/menu.json` and special photos from the site and the
 same files from `main`, and compares each against what Toast says: specials
 (name, description, price, photo bytes), soup (availability, flavor, cup and
