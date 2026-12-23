@@ -738,5 +738,25 @@
     "veg": true,
     "photo": "assets/specials/toast-bombay-sapphire.jpg",
     "photoBlob": "88eb7734a4733d63ba88f860fecf0094421e5017"
+  },
+  {
+    "firstSeen": "2026-12-23",
+    "lastSeen": "2026-12-23",
+    "name": "Place Pigalle",
+    "desc": "It's a paté melt? House made pork and pistachio terrine, grilled multigrain, gruyére cheese, grainy mustard, lemony arugula and a sunny egg. Pick a side",
+    "price": "15.95",
+    "veg": false,
+    "photo": "assets/specials/toast-place-pigalle.jpg",
+    "photoBlob": "45a158f5fbcad886243c65b0176e53a765e329ab"
+  },
+  {
+    "firstSeen": "2026-12-23",
+    "lastSeen": "2026-12-23",
+    "name": "The Callas",
+    "desc": "A rumble of eggs with d'Anjou pears, pickled pepper and onion, feta cheese and spinach; browns and toast.",
+    "price": "14.95",
+    "veg": true,
+    "photo": "assets/specials/toast-the-callas.jpg",
+    "photoBlob": "9d1b4e8e0e315d2e46b83856b1cc1d0323fa1dab"
   }
 ]

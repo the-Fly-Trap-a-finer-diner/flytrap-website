@@ -114,7 +114,8 @@ window.FT_DATA = {
   sourcePost: "",
   weekOf: "Week of July 6",
   specials: [
-    { id: "special-1", name: "Bombay Sapphire", desc: "It's a bhurji! Eggs rumbled with curried tomatoes and spiced onions, spinach and grilled paneer cheese. Topped with chanachur snack mix; browns and toast.", veg: true, photo: "assets/specials/toast-bombay-sapphire.jpg", price: "13.95" },
+    { id: "special-1", name: "Place Pigalle", desc: "It's a paté melt? House made pork and pistachio terrine, grilled multigrain, gruyére cheese, grainy mustard, lemony arugula and a sunny egg. Pick a side", veg: false, photo: "assets/specials/toast-place-pigalle.jpg", price: "15.95" },
+    { id: "special-2", name: "The Callas", desc: "A rumble of eggs with d'Anjou pears, pickled pepper and onion, feta cheese and spinach; browns and toast.", veg: true, photo: "assets/specials/toast-the-callas.jpg", price: "14.95" },
   ],
   /* SPECIALS:END */
   /* EXTRAS:START */
