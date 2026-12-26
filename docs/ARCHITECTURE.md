@@ -66,6 +66,8 @@ This flat layout is deliberate and enforced — see [AGENTS.md](../AGENTS.md).
 | `.github/scripts/precompile-jsx.mjs` | Transpiles the `.jsx` files into the deploy artifact so the browser never loads Babel. Deploy-only; the repo keeps its `.jsx`. |
 | `.github/scripts/site-health.mjs` | Probes the live site — fetches it, parses the live `data.js`, and loads the page in headless Chrome to confirm React mounts. Used by two workflows. |
 | `.github/scripts/lib/headless.mjs` | Minimal Chrome DevTools Protocol client over Node's built-in `WebSocket`. No Playwright, no `package.json`. |
+| `.github/scripts/toast-audit.mjs` | Independent daily check: compares Toast with the live site and with `main`, photos byte for byte. Shares no code with the sync. |
+| `.github/scripts/wait-for-pipeline.sh` | Waits until no sync, deploy or verify run is queued or running. Used by the daily audit after a fix. |
 | `.github/scripts/rollback.mjs` | Restores the synced files from the last verified-good commit when a deploy fails verification. |
 | `.github/actions/incident/` | Composite action that opens, updates and closes the incident issue. |
 | `.github/workflows/toast-sync.yml` | The scheduled sync job. |
@@ -73,6 +75,7 @@ This flat layout is deliberate and enforced — see [AGENTS.md](../AGENTS.md).
 | `.github/workflows/guardrails.yml` | Mechanical enforcement of the stack rules, plus the test suite. |
 | `.github/workflows/post-deploy-verify.yml` | Proves the site works after every deploy; rolls back if it does not. |
 | `.github/workflows/site-health.yml` | Scheduled uptime monitoring with alerting. |
+| `.github/workflows/daily-audit.yml` | Once a day: does the live site match Toast? Fixes once, re-checks, alerts if still wrong. |
 | `.github/SYNC_PAUSED` | Only present after an automatic rollback. While it exists the Toast sync skips every run. |
 | `apps-script/lib/` | Shared block-building helpers. `specials.js` is imported by `.github/scripts/specials-sync.mjs` and the tests; `github.js` by `test/github.test.mjs`. The Apps Script web app that gave the directory its name is gone — only the library remains. |
 | `test/*.mjs` | `node:test` unit tests for the specials/soup block builders. |
@@ -449,6 +452,58 @@ issues a day and everyone would mute the repo.
 `post-deploy-verify.yml` uses the same action, so a broken deploy and a broken site
 are one thread — and a deploy that fixes an outage closes the issue the monitor
 opened.
+
+### `daily-audit.yml` — does the site match Toast
+
+Once a day at 8:22 AM Detroit time all year (the schedule's `timezone` key
+follows daylight time), just after the restaurant opens at 8. GitHub's scheduler can start it a few hours
+late; see [The schedule is not 15 minutes](#the-schedule-is-not-15-minutes). `toast-audit.mjs` pulls Toast, then reads the
+**live** `data.js`, `assets/menu.json` and special photos from the site and the
+same files from `main`, and compares each against what Toast says: specials
+(name, description, price, photo bytes), soup (availability, flavor, cup and
+bowl), muffin (flavor, price) and the standing menu.
+
+**Why, when the sync already runs every few hours.** Every other check grades the
+sync on its own idea of what changed. `site-health.mjs` asks whether the page
+renders; `post-deploy-verify` asks whether the deploy shipped the commit the sync
+made. Neither can tell that the commit itself is wrong. On 2026-12-18 two
+specials' photos were swapped in Toast and corrected; the sync compared text
+only, nothing changed, and every check stayed green for two days (#165). The
+audit shares no code with the sync, so the same blind spot cannot be in both.
+`test/toast-audit.test.mjs` runs the real sync scripts over a payload and
+requires the audit to call the result clean, which is what keeps the two in
+step without sharing code.
+
+**What it does about a difference.** One fix, then a re-check:
+
+| Finding | Fix |
+|---|---|
+| `main` differs from Toast | run Toast sync (which commits and deploys) |
+| live site differs from `main` | run Deploy to GitHub Pages |
+| still differs after the sync, but only live vs `main` | one more deploy |
+
+It never redeploys a site that already matches; a blind daily redeploy would
+only add a chance to break a working site. It does nothing while
+`.github/SYNC_PAUSED` stands, since a pause means a rollback fired and a person
+should look first. `wait-for-pipeline.sh` holds the re-check until no sync,
+deploy or verify run is queued or running.
+
+**Alerting.** If it still differs after the fix, it opens one issue labelled
+`site-out-of-date`, assigned like `site-down`, with the table of differences
+and what to do. Later runs update it, and the first clean audit closes it. It is
+a separate label on purpose: a site that is up but showing last week's special
+is a different problem, and site health must not close it by reporting that
+the page renders. If the audit cannot run at all (Toast or the site
+unreachable) the run fails and no issue is opened; site health owns "the site
+is down".
+
+**What it deliberately does not flag.** An empty Weekly Specials group in Toast
+while the site still shows specials is a note, not drift, because the sync keeps
+the last list on purpose. Menu photos are not compared byte for byte (the site
+links Toast's image URLs directly).
+
+**Run it by hand.** Actions > Daily Toast audit > Run workflow. Untick "Fix" for
+a report only.
 
 ### `apps-script/lib/` — shared helpers, not an app
 

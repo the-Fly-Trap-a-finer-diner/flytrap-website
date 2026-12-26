@@ -1,0 +1,228 @@
+name: Daily Toast audit
+
+# Once a day: does the live site show what Toast says? If not, fix it once and
+# check again. If it is still wrong, open an issue for Ryan and Sean.
+#
+# Why this exists, when the sync already runs every few hours: every other check
+# trusts the sync's own idea of what changed. On 2026-12-18 two specials' photos
+# were swapped in Toast and corrected, the sync compared text only, and every
+# check stayed green for two days (#165). toast-audit.mjs shares no code with the
+# sync and compares the live site with Toast directly, photos byte for byte. See
+# docs/ARCHITECTURE.md#daily-audityml--does-the-site-match-toast.
+#
+# It is read-only except for the fix it is allowed to make, which is the same
+# thing a person would do from the Actions tab:
+#   main differs from Toast      -> run Toast sync (it commits and deploys)
+#   live site differs from main  -> run Deploy to GitHub Pages
+# One attempt each, then a re-audit. It never redeploys a site that is already
+# right, and it does nothing while .github/SYNC_PAUSED stands, because a pause
+# means a rollback fired and a person needs to look first.
+
+on:
+  schedule:
+    # 8:22 AM Detroit all year (the timezone key handles daylight time),
+    # just after the 8 AM opening. GitHub's scheduler wakes for this repo
+    # roughly every 3 hours (docs/ARCHITECTURE.md#the-schedule-is-not-15-minutes),
+    # so a run can start later than this.
+    - cron: '22 8 * * *'
+      timezone: America/Detroit
+  workflow_dispatch:
+    inputs:
+      fix:
+        description: 'Fix what the audit finds (run the sync or redeploy), then re-check'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: daily-audit
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://theflytrapferndale.com
+  TOAST_CLIENT_ID: ${{ secrets.TOAST_CLIENT_ID }}
+  TOAST_CLIENT_SECRET: ${{ secrets.TOAST_CLIENT_SECRET }}
+  TOAST_RESTAURANT_GUID: ${{ secrets.TOAST_RESTAURANT_GUID }}
+  TOAST_HOSTNAME: ${{ secrets.TOAST_HOSTNAME }}
+  TOAST_VEG_MARKER: ${{ secrets.TOAST_VEG_MARKER }}
+  TOAST_SPECIALS_GROUP: ${{ secrets.TOAST_SPECIALS_GROUP }}
+  TOAST_EXCLUDE_GROUPS: ${{ secrets.TOAST_EXCLUDE_GROUPS }}
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Audit the live site against Toast
+        id: first
+        continue-on-error: true
+        run: node .github/scripts/toast-audit.mjs
+
+      - name: Decide on a fix
+        id: plan
+        env:
+          STATUS: ${{ steps.first.outputs.status }}
+          NEEDS_SYNC: ${{ steps.first.outputs.needs_sync }}
+          NEEDS_DEPLOY: ${{ steps.first.outputs.needs_deploy }}
+          FIX: ${{ github.event_name == 'schedule' || inputs.fix }}
+        run: |
+          action=none
+          if [ "$STATUS" = "drift" ] && [ "$FIX" = "true" ]; then
+            if [ -f .github/SYNC_PAUSED ]; then
+              echo "::warning::Toast sync is paused (.github/SYNC_PAUSED); not attempting a fix."
+              echo "paused=true" >> "$GITHUB_OUTPUT"
+            elif [ "$NEEDS_SYNC" = "true" ]; then action=sync
+            elif [ "$NEEDS_DEPLOY" = "true" ]; then action=deploy
+            fi
+          fi
+          echo "action=$action" >> "$GITHUB_OUTPUT"
+          echo "Fix: $action" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run the Toast sync
+        if: steps.plan.outputs.action == 'sync'
+        run: |
+          gh workflow run "Toast sync" --ref main
+          .github/scripts/wait-for-pipeline.sh
+
+      - name: Redeploy main
+        if: steps.plan.outputs.action == 'deploy'
+        run: |
+          gh workflow run "Deploy to GitHub Pages" --ref main
+          .github/scripts/wait-for-pipeline.sh
+
+      # The sync may have committed, so re-audit against the new main.
+      - name: Pull what the fix committed
+        if: steps.plan.outputs.action != 'none'
+        run: git pull --quiet --ff-only origin main
+
+      - name: Audit again
+        id: second
+        if: steps.plan.outputs.action != 'none'
+        continue-on-error: true
+        run: node .github/scripts/toast-audit.mjs
+
+      # A sync can fix main but leave the site behind if its deploy failed;
+      # give that one more chance before calling anyone.
+      - name: Redeploy main after the sync
+        id: redeploy
+        if: steps.second.outputs.status == 'drift' && steps.second.outputs.needs_sync == 'false' && steps.second.outputs.needs_deploy == 'true'
+        run: |
+          gh workflow run "Deploy to GitHub Pages" --ref main
+          .github/scripts/wait-for-pipeline.sh
+
+      - name: Audit a third time
+        id: third
+        if: steps.redeploy.outcome == 'success'
+        continue-on-error: true
+        run: node .github/scripts/toast-audit.mjs
+
+      - name: Result
+        id: result
+        env:
+          S1: ${{ steps.first.outputs.status }}
+          S2: ${{ steps.second.outputs.status }}
+          S3: ${{ steps.third.outputs.status }}
+          SUM1: ${{ steps.first.outputs.summary }}
+          SUM2: ${{ steps.second.outputs.summary }}
+          SUM3: ${{ steps.third.outputs.summary }}
+          ACTION: ${{ steps.plan.outputs.action }}
+          PAUSED: ${{ steps.plan.outputs.paused }}
+        run: |
+          status=$S1; summary=$SUM1
+          [ -n "$S2" ] && { status=$S2; summary=$SUM2; }
+          [ -n "$S3" ] && { status=$S3; summary=$SUM3; }
+          [ -z "$status" ] && status=error
+          note=""
+          [ "$ACTION" != "none" ] && note="The audit found differences and ran: $ACTION. The table is from the re-check after that."
+          [ "$PAUSED" = "true" ] && note="Toast sync is paused (.github/SYNC_PAUSED), so no fix was attempted."
+          {
+            echo "status=$status"
+            echo "note=$note"
+            echo "summary<<AUDIT_EOF"
+            echo "$summary"
+            echo "AUDIT_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      # Its own issue and label, separate from the site-down incident: a site
+      # that is up but showing yesterday's special is a different problem, and
+      # site health must not close it by reporting that the page renders.
+      - name: Open, update or close the out-of-date issue
+        if: steps.result.outputs.status != 'error'
+        uses: actions/github-script@v7
+        env:
+          STATUS: ${{ steps.result.outputs.status }}
+          SUMMARY: ${{ steps.result.outputs.summary }}
+          NOTE: ${{ steps.result.outputs.note }}
+          ASSIGNEES: ${{ vars.INCIDENT_ASSIGNEES || 'ryankolean,smcclanaghan76' }}
+        with:
+          script: |
+            // Values arrive via env, never interpolated into the script.
+            const { owner, repo } = context.repo
+            const LABEL = 'site-out-of-date'
+            const MARKER = '<!-- flytrap-toast-audit -->'
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
+            const { data: open } = await github.rest.issues.listForRepo({ owner, repo, state: 'open', labels: LABEL, per_page: 100 })
+            const existing = open.find((i) => (i.body || '').includes(MARKER))
+
+            if (process.env.STATUS === 'ok') {
+              if (!existing) return core.info('Site matches Toast; nothing open.')
+              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number,
+                body: `The live site matches Toast again. [Audit run](${runUrl}). Closing.` })
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, state: 'closed' })
+              return core.notice(`Site matches Toast again; closed #${existing.number}.`)
+            }
+
+            const body = [
+              MARKER, ``,
+              `## The live site does not match Toast`, ``,
+              process.env.NOTE, ``,
+              process.env.SUMMARY, ``,
+              `### What to do`, ``,
+              `1. Check the item in Toast. If Toast is wrong, fix it there; the next sync picks it up.`,
+              `2. If Toast is right, run **Actions > Toast sync > Run workflow**, then **Daily Toast audit > Run workflow** to re-check.`,
+              `3. If the sync says nothing changed but the table above still shows a difference, the sync has a blind spot. That needs a code fix.`, ``,
+              `[Audit run](${runUrl}). This issue closes itself when an audit finds the site matching Toast.`,
+            ].join('\n')
+
+            if (existing) {
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, body })
+              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number,
+                body: `Still out of date. [Audit run](${runUrl}).` })
+              return core.warning(`Site still differs from Toast; commented on #${existing.number}.`)
+            }
+            try { await github.rest.issues.getLabel({ owner, repo, name: LABEL }) } catch {
+              await github.rest.issues.createLabel({ owner, repo, name: LABEL, color: 'fbca04',
+                description: 'The live site does not match Toast' })
+            }
+            const { data: created } = await github.rest.issues.create({ owner, repo,
+              title: '[out of date] The live site does not match Toast', body, labels: [LABEL] })
+            // Assign separately so one stale username cannot swallow the alert.
+            const assignees = (process.env.ASSIGNEES || '').split(',').map((s) => s.trim()).filter(Boolean)
+            try { await github.rest.issues.addAssignees({ owner, repo, issue_number: created.number, assignees }) } catch (err) {
+              core.warning(`Opened #${created.number} but could not assign ${assignees.join(', ')}: ${err.message}`)
+            }
+            core.notice(`Site differs from Toast; opened #${created.number}.`)
+
+      - name: Fail the run if the site is still out of date
+        if: steps.result.outputs.status != 'ok'
+        env:
+          STATUS: ${{ steps.result.outputs.status }}
+        run: |
+          if [ "$STATUS" = "error" ]; then
+            echo "::error::The audit could not run (Toast or the site unreachable). See the job summary."
+          else
+            echo "::error::The live site does not match Toast. See the job summary and the out-of-date issue."
+          fi
+          exit 1
