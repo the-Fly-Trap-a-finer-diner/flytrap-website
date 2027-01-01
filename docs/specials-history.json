@@ -758,5 +758,25 @@
     "veg": true,
     "photo": "assets/specials/toast-the-callas.jpg",
     "photoBlob": "9d1b4e8e0e315d2e46b83856b1cc1d0323fa1dab"
+  },
+  {
+    "firstSeen": "2027-01-01",
+    "lastSeen": "2027-01-01",
+    "name": "The Zeros",
+    "desc": "A burrito stuffed with mushroom carnitas, scrambled eggs, pintos and jack cheese. Topped with salsa verde and lime crema.",
+    "price": "14.95",
+    "veg": false,
+    "photo": "assets/specials/toast-the-zeros.jpg",
+    "photoBlob": "a567a3230468e873c21fa4d69b864be6213bcf2c"
+  },
+  {
+    "firstSeen": "2027-01-01",
+    "lastSeen": "2027-01-01",
+    "name": "The Haram",
+    "desc": "Our shawarma spiced chicken sausage sitting atop a rumble of seasoned sweet and hot peppers and onions, eggs, feta and greens topped with toum; browns and toast.",
+    "price": "15.95",
+    "veg": false,
+    "photo": "assets/specials/toast-the-haram.jpg",
+    "photoBlob": "6493ddc78f9fdad57257e61ad062862c653210cc"
   }
 ]

@@ -114,13 +114,12 @@ window.FT_DATA = {
   sourcePost: "",
   weekOf: "Week of July 6",
   specials: [
-    { id: "special-1", name: "Place Pigalle", desc: "It's a paté melt? House made pork and pistachio terrine, grilled multigrain, gruyére cheese, grainy mustard, lemony arugula and a sunny egg. Pick a side", veg: false, photo: "assets/specials/toast-place-pigalle.jpg", price: "15.95" },
-    { id: "special-2", name: "The Callas", desc: "A rumble of eggs with d'Anjou pears, pickled pepper and onion, feta cheese and spinach; browns and toast.", veg: true, photo: "assets/specials/toast-the-callas.jpg", price: "14.95" },
-    { id: "special-3", name: "Bombay Sapphire", desc: "It's a bhurji! Eggs rumbled with curried tomatoes and spiced onions, spinach and grilled paneer cheese. Topped with chanachur snack mix; browns and toast.", veg: true, photo: "assets/specials/toast-bombay-sapphire.jpg", price: "13.95" },
+    { id: "special-1", name: "The Zeros", desc: "A burrito stuffed with mushroom carnitas, scrambled eggs, pintos and jack cheese. Topped with salsa verde and lime crema.", veg: false, photo: "assets/specials/toast-the-zeros.jpg", price: "14.95" },
+    { id: "special-2", name: "The Haram", desc: "Our shawarma spiced chicken sausage sitting atop a rumble of seasoned sweet and hot peppers and onions, eggs, feta and greens topped with toum; browns and toast.", veg: false, photo: "assets/specials/toast-the-haram.jpg", price: "15.95" },
   ],
   /* SPECIALS:END */
   /* EXTRAS:START */
-  muffinSpecial: { name: "Mini Muffins", flavor: "Lemon Poppyseed🥬", price: "0.99" },
+  muffinSpecial: { name: "Mini Muffins", flavor: "Chocolate Chip🥬", price: "0.99" },
   soupSpecial: { name: "Soup of the Day", flavor: "Spiced Lentil🥬", available: true, cup: "5.00", bowl: "6.00" },
   /* EXTRAS:END */
   // "A few of our favorites" slider. Captions are the labels Sean sent with each
